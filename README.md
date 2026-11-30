@@ -34,3 +34,5 @@ The build output is local. The Git repository contains the website source and th
 The initial preview and deployed Gallery use the Plico `4f1f3723` working
 tree with the browser Component Kit fallbacks and Gallery build adjustments.
 The Plico logo is from `apps/gallery/assets/plico.svg`.
+
+The deployed Gallery now uses Plico `82cd9a18`, including browser WGSL rendering.
