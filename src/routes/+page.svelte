@@ -1,14 +1,14 @@
-<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+<script>
+  import { families } from '../lib/catalog.js';
+  import '../lib/site.css';
+</script>
+
+<svelte:head>
   <meta name="description" content="Explore the controls, layouts and rendering features of Plico, a Rust GUI framework.">
   <title>Plico · Rust GUI components</title>
-  <link rel="icon" href="./assets/plico.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./styles.css">
-</head>
-<body>
+  <link rel="icon" href="/assets/plico.svg" type="image/svg+xml">
+</svelte:head>
+
   <header class="site-header shell">
     <a class="wordmark" href="./" aria-label="Plico home"><img src="./assets/plico.svg" alt="" width="27" height="27">Plico</a>
     <nav aria-label="Main navigation">
@@ -25,7 +25,9 @@
         <p class="lede">Compose a dialog, wire a table or animate a view with the same Plico components that power the gallery.</p>
         <div class="actions">
           <a class="button primary" href="#components">Browse components <span aria-hidden="true">↓</span></a>
-          <!-- live-gallery -->
+          {#if __HAS_GALLERY__}
+            <a class="button secondary" href="./gallery/" rel="external">Run the gallery <span aria-hidden="true">↗</span></a>
+          {/if}
         </div>
       </div>
       <figure class="preview">
@@ -37,13 +39,15 @@
     <section class="catalog shell" id="components" aria-labelledby="catalog-title">
       <header class="catalog-header"><h2 id="catalog-title">Components</h2><p>Explore the Rust APIs behind the gallery.</p></header>
       <div class="catalog-grid">
-        <a class="family" href="https://github.com/SunDoge/plico/blob/dev/docs/components.md#受控开关与复选框"><span class="tag">INPUT</span><h3>Controls</h3><p>Buttons, switches, checkboxes and sliders.</p><span class="arrow" aria-hidden="true">↗</span></a>
-        <a class="family" href="https://github.com/SunDoge/plico/blob/dev/docs/components.md#navigation-and-indicators-mygo-ports"><span class="tag">STRUCTURE</span><h3>Navigation</h3><p>Tabs, sidebars, breadcrumbs and menus.</p><span class="arrow" aria-hidden="true">↗</span></a>
-        <a class="family" href="https://github.com/SunDoge/plico/blob/dev/docs/desktop-widgets.md#虚拟表格"><span class="tag">DATA</span><h3>Collections</h3><p>Tables, trees and virtualized lists.</p><span class="arrow" aria-hidden="true">↗</span></a>
-        <a class="family" href="https://github.com/SunDoge/plico/blob/dev/docs/glass.md"><span class="tag">MATERIALS</span><h3>Liquid Glass</h3><p>Translucent surfaces and moving backdrops.</p><span class="arrow" aria-hidden="true">↗</span></a>
+        {#each families as family (family.name)}
+          <a class="family" href={family.href}>
+            <span class="tag">{family.tag}</span>
+            <h3>{family.name}</h3>
+            <p>{family.description}</p>
+            <span class="arrow" aria-hidden="true">↗</span>
+          </a>
+        {/each}
       </div>
     </section>
   </main>
   <footer class="site-footer shell"><span>Plico</span><a href="https://github.com/SunDoge/plico">Source on GitHub <span aria-hidden="true">↗</span></a></footer>
-</body>
-</html>

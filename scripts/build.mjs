@@ -1,9 +1,8 @@
-import { cp, mkdir, readFile, rm, stat, writeFile } from "node:fs/promises";
+import { cp, stat } from 'node:fs/promises';
 
-const root = new URL("../", import.meta.url);
-const dist = new URL("dist/", root);
+const root = new URL('../', import.meta.url);
 const gallery = process.env.PLICO_GALLERY_DIR;
-const galleryFiles = ["index.html", "main.js", "pkg/plico_web_host.js", "pkg/plico_web_host_bg.wasm"];
+const galleryFiles = ['index.html', 'main.js', 'pkg/plico_web_host.js', 'pkg/plico_web_host_bg.wasm'];
 
 if (gallery) {
   for (const file of galleryFiles) {
@@ -13,13 +12,10 @@ if (gallery) {
   }
 }
 
-await rm(dist, { recursive: true, force: true });
-await mkdir(dist);
-await cp(new URL("public/", root), dist, { recursive: true });
+const build = Bun.spawn(['bun', 'run', 'vite', 'build'], { cwd: root.pathname, stdout: 'inherit', stderr: 'inherit' });
+const status = await build.exited;
+if (status !== 0) process.exit(status);
 
 if (gallery) {
-  await cp(gallery, new URL("gallery/", dist), { recursive: true });
-  const index = new URL("index.html", dist);
-  const html = await readFile(index, "utf8");
-  await writeFile(index, html.replace("<!-- live-gallery -->", '<a class="button secondary" href="./gallery/">Run the gallery <span aria-hidden="true">↗</span></a>'));
+  await cp(gallery, new URL('dist/gallery/', root), { recursive: true });
 }
