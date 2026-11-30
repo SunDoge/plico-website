@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Explore the controls, layouts and rendering features of Plico, a Rust GUI framework.">
+  <title>Plico · Rust GUI components</title>
+  <link rel="icon" href="./assets/plico.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <header class="site-header shell">
+    <a class="wordmark" href="./" aria-label="Plico home"><img src="./assets/plico.svg" alt="" width="27" height="27">Plico</a>
+    <nav aria-label="Main navigation">
+      <a href="#components">Components</a>
+      <a href="https://github.com/SunDoge/plico">GitHub <span aria-hidden="true">↗</span></a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero shell" aria-labelledby="title">
+      <div class="intro">
+        <p class="eyebrow"><span></span> RUST GUI FRAMEWORK</p>
+        <h1 id="title">Build interfaces<br>in plain Rust.</h1>
+        <p class="lede">Compose a dialog, wire a table or animate a view with the same Plico components that power the gallery.</p>
+        <div class="actions">
+          <a class="button primary" href="#components">Browse components <span aria-hidden="true">↓</span></a>
+          <!-- live-gallery -->
+        </div>
+      </div>
+      <figure class="preview">
+        <div class="preview-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span>Plico Gallery</span><span class="preview-type">COMPONENT KIT</span></div>
+        <img src="./assets/component-kit.png" alt="Plico Gallery showing feedback controls, pagination and the scroll edge example." width="1280" height="850" fetchpriority="high">
+      </figure>
+    </section>
+
+    <section class="catalog shell" id="components" aria-labelledby="catalog-title">
+      <header class="catalog-header"><h2 id="catalog-title">Components</h2><p>Explore the Rust APIs behind the gallery.</p></header>
+      <div class="catalog-grid">
+        <a class="family" href="https://github.com/SunDoge/plico/blob/dev/docs/components.md#受控开关与复选框"><span class="tag">INPUT</span><h3>Controls</h3><p>Buttons, switches, checkboxes and sliders.</p><span class="arrow" aria-hidden="true">↗</span></a>
+        <a class="family" href="https://github.com/SunDoge/plico/blob/dev/docs/components.md#navigation-and-indicators-mygo-ports"><span class="tag">STRUCTURE</span><h3>Navigation</h3><p>Tabs, sidebars, breadcrumbs and menus.</p><span class="arrow" aria-hidden="true">↗</span></a>
+        <a class="family" href="https://github.com/SunDoge/plico/blob/dev/docs/desktop-widgets.md#虚拟表格"><span class="tag">DATA</span><h3>Collections</h3><p>Tables, trees and virtualized lists.</p><span class="arrow" aria-hidden="true">↗</span></a>
+        <a class="family" href="https://github.com/SunDoge/plico/blob/dev/docs/glass.md"><span class="tag">MATERIALS</span><h3>Liquid Glass</h3><p>Translucent surfaces and moving backdrops.</p><span class="arrow" aria-hidden="true">↗</span></a>
+      </div>
+    </section>
+  </main>
+  <footer class="site-footer shell"><span>Plico</span><a href="https://github.com/SunDoge/plico">Source on GitHub <span aria-hidden="true">↗</span></a></footer>
+</body>
+</html>

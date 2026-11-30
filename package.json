@@ -1,0 +1,9 @@
+{
+  "name": "plico-website",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "deploy": "npm run build && cf deploy dist"
+  }
+}
