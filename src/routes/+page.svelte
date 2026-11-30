@@ -7,7 +7,7 @@
   <title>Plico · Rust GUI components</title>
 </svelte:head>
 
-<main class="mx-auto w-[calc(100%-2rem)] max-w-300 sm:w-[calc(100%-5rem)]">
+<main class="mx-auto w-[calc(100%-2rem)] max-w-320 sm:w-[calc(100%-4rem)]">
   <section class="grid items-center gap-10 py-14 lg:grid-cols-[0.86fr_1.12fr] lg:gap-16 lg:py-28" aria-labelledby="title">
     <div>
       <p class="mb-4 flex items-center gap-2 font-mono text-xs font-semibold tracking-widest text-action">

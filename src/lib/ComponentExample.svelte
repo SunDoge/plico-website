@@ -1,51 +1,60 @@
 <script>
-  import { onMount } from 'svelte';
-
   let { component } = $props();
-  let showCode = $state(false);
-  let running = $state(false);
-  let copyStatus = $state('');
-  let ready = $state(false);
+  let frame = $state();
+  let attempt = $state(0);
+  let status = $state('loading');
+  const url = $derived('/gallery/?component=' + component.slug);
 
-  onMount(() => { ready = true; });
-
-  async function copy() {
-    try {
-      await navigator.clipboard.writeText(component.code);
-      copyStatus = 'Copied';
-    } catch {
-      copyStatus = 'Select the Rust code to copy it.';
-    }
-  }
+  $effect(() => {
+    const preview = frame;
+    if (!preview) return;
+    const slowAfter = Date.now() + 12_000;
+    const timer = window.setInterval(() => {
+      const runtime = preview.contentWindow?.plico;
+      const error = preview.contentDocument?.querySelector('#error');
+      if (error && !error.hidden) {
+        status = 'error';
+      } else if (runtime?.frames > 0) {
+        status = 'ready';
+      } else {
+        if (Date.now() >= slowAfter) status = 'slow';
+        return;
+      }
+      window.clearInterval(timer);
+    }, 100);
+    return () => window.clearInterval(timer);
+  });
 </script>
 
-<section aria-labelledby="example-heading" class="mt-8 overflow-hidden rounded-xl border border-line bg-white">
-  <h2 id="example-heading" class="sr-only">Example</h2>
-  <div class="flex min-h-13 items-center justify-between gap-3 border-b border-line px-3 sm:px-4">
-    <div class="flex gap-1">
-      <button type="button" disabled={!ready} aria-pressed={!showCode} onclick={() => { showCode = false; }} class="cursor-pointer rounded-md px-3 py-1.5 text-sm font-semibold text-muted hover:text-action focus-visible:outline-2 focus-visible:outline-action aria-pressed:bg-plate aria-pressed:text-action disabled:cursor-wait">Preview</button>
-      <button type="button" disabled={!ready} aria-pressed={showCode} onclick={() => { showCode = true; }} class="cursor-pointer rounded-md px-3 py-1.5 text-sm font-semibold text-muted hover:text-action focus-visible:outline-2 focus-visible:outline-action aria-pressed:bg-plate aria-pressed:text-action disabled:cursor-wait">Rust</button>
+<div class="overflow-hidden rounded-xl border border-line bg-white">
+  <div class="flex min-h-11 flex-wrap items-center justify-between gap-x-3 gap-y-1 px-3.5 py-2 text-xs sm:px-4" class:border-b={__HAS_GALLERY__} class:border-line={__HAS_GALLERY__}>
+    <div role="status" class="flex items-center gap-2 font-medium text-muted">
+      <span aria-hidden="true" class="size-1.5 rounded-full {status === 'ready' ? 'bg-emerald-600' : 'bg-action/40'}"></span>
+      {#if !__HAS_GALLERY__}Live preview unavailable in this build
+      {:else if status === 'ready'}Interactive preview
+      {:else if status === 'error'}Preview could not load
+      {:else if status === 'slow'}Still loading preview…
+      {:else}Loading preview…{/if}
     </div>
-    {#if running && !showCode}
-      <button type="button" onclick={() => { running = false; }} class="cursor-pointer rounded-md px-2 py-1 text-sm text-muted hover:text-action focus-visible:outline-2 focus-visible:outline-action">Stop preview</button>
-    {:else if showCode}
-      <button type="button" onclick={copy} class="cursor-pointer rounded-md border border-line px-2 py-1 text-sm hover:text-action focus-visible:outline-2 focus-visible:outline-action">{copyStatus === 'Copied' ? 'Copied' : 'Copy Rust'}</button>
-    {/if}
-  </div>
-  <div hidden={showCode}>
-    {#if running}
-      <iframe src={'/gallery/?component=' + component.slug} title={component.name + ' interactive preview'} class="block h-70 w-full border-0 bg-[#f7f8fa]"></iframe>
-    {:else}
-      <div class="relative grid h-70 place-items-center overflow-hidden bg-[#f7f8fa]">
-        <img class="absolute inset-0 h-full w-full object-contain" src={'/assets/previews/' + component.slug + '.webp'} alt={component.name + ' example'} width="620" height="280">
-        {#if __HAS_GALLERY__}
-          <button type="button" disabled={!ready} onclick={() => { running = true; }} class="absolute right-3 bottom-3 cursor-pointer rounded-lg bg-action px-3.5 py-2.5 text-sm font-semibold text-white shadow-md hover:bg-action-hover focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-action disabled:cursor-wait disabled:opacity-70">Run preview <span aria-hidden="true">▶</span></button>
+    {#if __HAS_GALLERY__}
+      <div class="flex items-center gap-3">
+        {#if status === 'error' || status === 'slow'}
+          <button type="button" onclick={() => { status = 'loading'; attempt += 1; }} class="cursor-pointer rounded-sm font-semibold text-action hover:underline focus-visible:outline-2 focus-visible:outline-action">Retry</button>
         {/if}
+        <a href={url} target="_blank" rel="noopener external" class="font-semibold text-muted hover:text-action">Open Gallery <span aria-hidden="true">↗</span></a>
       </div>
     {/if}
   </div>
-  <div hidden={!showCode}>
-    <pre class="overflow-auto bg-[#211e35] p-5 text-sm leading-relaxed text-[#f1ecff]"><code>{component.code}</code></pre>
-    <p class="sr-only" role="status">{copyStatus}</p>
-  </div>
-</section>
+  {#if __HAS_GALLERY__}
+    <div aria-busy={status === 'loading' || status === 'slow'} class="relative bg-[#f7f8fa]" class:h-110={component.tallPreview} class:h-70={!component.tallPreview}>
+      {#key attempt}
+        <iframe bind:this={frame} src={url} title={component.name + ' interactive preview'} inert={status !== 'ready'} class="absolute inset-0 block h-full w-full border-0" class:opacity-0={status !== 'ready'}></iframe>
+      {/key}
+      {#if status === 'loading' || status === 'slow'}
+        <div aria-hidden="true" class="pointer-events-none absolute inset-0 grid place-items-center">
+          <span class="size-5 rounded-full border-2 border-line border-t-action motion-safe:animate-spin"></span>
+        </div>
+      {/if}
+    </div>
+  {/if}
+</div>
