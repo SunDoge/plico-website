@@ -227,6 +227,20 @@ const documentedFamilies = [
     ],
   },
   {
+    name: 'Content', slug: 'content', components: [
+      {
+        slug: 'web-view', name: 'WebView', platform: 'desktop',
+        description: 'Embed a host-owned browser view in a Plico desktop window.',
+        usage: 'The desktop host creates and registers a web view, then passes its EmbeddedViewKey to the layout. The example uses WKWebView on macOS, WebView2 on Windows, and WebKitGTK on Linux/X11.',
+        source: 'https://github.com/SunDoge/plico/blob/main/examples/web_view.rs',
+        api: [
+          ['web_view(cx, key)', 'Position the desktop view identified by the host-owned key.'],
+          ['EmbeddedViewKey', 'Identify the native view registered for the window.'],
+        ],
+      },
+    ],
+  },
+  {
     name: 'Materials', slug: 'materials', description: 'Render translucent surfaces over live content.',
     components: [
       {
@@ -246,8 +260,9 @@ const grouped = new Map(documentedFamilies.map((family) => [family.name, {
   ...family,
   components: family.components.flatMap((item) => {
     const example = examples.get(item.slug);
-    if (!example) return [];
     examples.delete(item.slug);
+    if (item.platform === 'desktop') return [item];
+    if (!example) return [];
     return [{ ...example, ...item }];
   }),
 }]));

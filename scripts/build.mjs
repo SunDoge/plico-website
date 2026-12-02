@@ -6,7 +6,7 @@ const gallery = process.env.PLICO_GALLERY_DIR;
 const bundles = ['pkg', 'previews'];
 const bindings = 'plico_web_host.js';
 const wasmName = 'plico_web_host_bg.wasm';
-const galleryFiles = ['index.html', 'main.js', 'embedded-document.js', 'preview-runtime.js', ...bundles.flatMap((dir) => [
+const galleryFiles = ['index.html', 'main.js', 'preview-runtime.js', ...bundles.flatMap((dir) => [
   `${dir}/${bindings}`, `${dir}/${wasmName}`,
 ])];
 

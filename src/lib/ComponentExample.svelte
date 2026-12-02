@@ -46,9 +46,9 @@
     {/if}
   </div>
   {#if __HAS_GALLERY__}
-    <div aria-busy={status === 'loading' || status === 'slow'} class="relative bg-[#f7f8fa]" class:h-110={component.tallPreview} class:h-70={!component.tallPreview}>
+    <div aria-busy={status === 'loading' || status === 'slow'} class="relative h-[calc(var(--preview-height)*var(--preview-scale))] overflow-hidden bg-[#f7f8fa] [--preview-scale:1] min-[360px]:[--preview-scale:1.08] sm:[--preview-scale:1.24] lg:[--preview-scale:1.45]" style:--preview-height={component.tallPreview ? '440px' : '280px'}>
       {#key attempt}
-        <iframe bind:this={frame} src={url} title={component.name + ' interactive preview'} inert={status !== 'ready'} class="absolute inset-0 block h-full w-full border-0" class:opacity-0={status !== 'ready'}></iframe>
+        <iframe bind:this={frame} src={url} title={component.name + ' interactive preview'} inert={status !== 'ready'} class="absolute top-0 left-0 block h-[var(--preview-height)] w-[calc(100%/var(--preview-scale))] origin-top-left border-0 [transform:scale(var(--preview-scale))]" class:opacity-0={status !== 'ready'}></iframe>
       {/key}
       {#if status === 'loading' || status === 'slow'}
         <div aria-hidden="true" class="pointer-events-none absolute inset-0 grid place-items-center">

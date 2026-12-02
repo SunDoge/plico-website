@@ -4,9 +4,11 @@
 
   let { data } = $props();
   const component = $derived(data.component);
+  let selection = $state(null);
+  const active = $derived(component.variants.find(({ slug }) => slug === selection) ?? component);
   const sections = $derived([
-    ['example', 'Example'],
-    ...(component.imports ? [['import', 'Import']] : []),
+    ...(component.platform === 'desktop' ? [] : [['example', 'Example']]),
+    ...(active.imports ? [['import', 'Import']] : []),
     ['usage', 'Usage'],
     ...(component.api?.length ? [['api', 'API reference']] : []),
   ]);
@@ -25,6 +27,9 @@
       <a href={'/components/#' + component.family.slug} class="hover:text-action">{component.family.name}</a>
     </nav>
     <h1 class="mt-3 text-4xl font-semibold tracking-[-0.05em] sm:text-5xl">{component.name}</h1>
+    {#if component.platform === 'desktop'}
+      <span class="mt-3 inline-flex rounded-md bg-plate px-2 py-1 text-xs font-medium text-action">Desktop only</span>
+    {/if}
     {#if component.description}
       <p class="mt-3 max-w-prose text-base leading-relaxed text-muted">{component.description}</p>
     {/if}
@@ -36,25 +41,47 @@
     </nav>
 
     <div class="mt-8 grid grid-cols-1 gap-9">
-      <section id="example" aria-labelledby="example-heading" class="scroll-mt-5">
-        <h2 id="example-heading" class="mb-3 text-xl font-semibold tracking-tight">Example</h2>
-        {#key component.slug}
-          <ComponentExample {component} />
-        {/key}
-      </section>
+      {#if component.platform !== 'desktop'}
+        <section id="example" aria-labelledby="example-heading" class="scroll-mt-5">
+          <h2 id="example-heading" class="mb-3 text-xl font-semibold tracking-tight">Example</h2>
+          {#if component.variants.length}
+            <fieldset class="mb-3 flex flex-wrap gap-2">
+              <legend class="sr-only">Example variant</legend>
+              {#each [{ slug: component.slug, name: 'Default' }, ...component.variants] as variant (variant.slug)}
+                <label class="relative cursor-pointer">
+                  <input class="peer sr-only" type="radio" name="preview-variant" value={variant.slug} checked={active.slug === variant.slug} onchange={() => { selection = variant.slug; }}>
+                  <span class="block rounded-lg border border-line bg-white px-3 py-1.5 text-sm font-medium text-muted hover:text-action peer-checked:border-action/40 peer-checked:bg-plate peer-checked:text-action peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-action">{variant.name}</span>
+                </label>
+              {/each}
+            </fieldset>
+          {/if}
+          {#key active.slug}
+            <ComponentExample component={{ slug: active.slug, name: component.name, tallPreview: active.tallPreview || component.tallPreview }} />
+          {/key}
+        </section>
+      {/if}
 
-      {#key component.slug}
-        {#if component.imports}
+      {#key active.slug}
+        {#if active.imports}
           <section id="import" aria-labelledby="import-heading" class="scroll-mt-5">
             <h2 id="import-heading" class="mb-3 text-xl font-semibold tracking-tight">Import</h2>
-            <ComponentCode code={component.imports} html={component.importHtml} />
+            <ComponentCode code={active.imports} html={active.importHtml} />
           </section>
         {/if}
 
         <section id="usage" aria-labelledby="usage-heading" class="scroll-mt-5">
           <h2 id="usage-heading" class="mb-3 text-xl font-semibold tracking-tight">Usage</h2>
-          {#if component.usage}<p class="mb-4 max-w-prose text-sm leading-relaxed text-muted">{component.usage}</p>{/if}
-          <ComponentCode code={component.code} html={component.codeHtml} label="Rust example" />
+          {#if active.slug !== component.slug && active.description}
+            <p class="mb-4 max-w-prose text-sm leading-relaxed text-muted">{active.description}</p>
+          {:else if component.usage}
+            <p class="mb-4 max-w-prose text-sm leading-relaxed text-muted">{component.usage}</p>
+          {/if}
+          {#if active.code}
+            <ComponentCode code={active.code} html={active.codeHtml} label="Rust example" />
+          {/if}
+          {#if component.source}
+            <a href={component.source} class="text-sm font-semibold text-action hover:underline">View desktop example <span aria-hidden="true">↗</span></a>
+          {/if}
         </section>
       {/key}
 

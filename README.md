@@ -11,13 +11,13 @@ bun run build
 python3 -m http.server 8080 --directory dist
 ```
 
-The static build includes the component index, dedicated component pages, and Rust examples. To add the interactive Gallery, first run the Web Gallery build in a Plico checkout using the wasm-bindgen version in that checkout's lockfile. Then pass the generated directory to the website build:
+The static build includes the component index, dedicated component pages, and Rust examples. To add the interactive Gallery, first run the Web Gallery build in a Plico checkout using the wasm-bindgen version in that checkout's lockfile. From the Plico checkout, run `bash crates/plico-web-host/web/build.sh`. Then pass the generated directory to the website build:
 
 ```sh
 PLICO_GALLERY_DIR=../plico/target/plico-web-host bun run build
 ```
 
-The site copies the Gallery to `dist/gallery/`. Each component page embeds the Gallery in its initial HTML and shows a loading indicator until the first Rust frame is ready. Component pages share a preview-only WASM bundle. The full Gallery loads its own bundle when opened without a component. Both WASM files have content-based names for browser caching. The build uses the packaged Rust examples to generate component pages and copyable source snippets. Add a `.rs` preview in Plico's `apps/gallery/src/component_preview/` and rebuild the Web Gallery to publish its page. `src/lib/catalog.js` can supply a custom title, grouping, and API reference. The docs-only build uses the local examples in `src/lib/examples/`. Gallery source, components and the WASM build remain in Plico. Record the Plico revision used when updating the live demo.
+The site copies the Gallery to `dist/gallery/`. Each browser-supported component page embeds the Gallery in its initial HTML and shows a loading indicator until the first Rust frame is ready. Component pages share a preview-only WASM bundle. The full Gallery loads its own bundle when opened without a component. Both WASM files have content-based names for browser caching. The build uses the packaged Rust examples to generate component pages and copyable source snippets. Add a `.rs` preview in Plico's `apps/gallery/src/component_preview/` and rebuild the Web Gallery to publish its page. A `component__variant.rs` file adds an interactive variant and its Rust example to the component page. `src/lib/catalog.js` can supply a custom title, grouping, and API reference. The docs-only build uses the local examples in `src/lib/examples/`. Gallery source, components and the WASM build remain in Plico. Record the Plico revision used when updating the live demo.
 
 ## Cloudflare
 
@@ -31,5 +31,5 @@ cf deploy dist
 
 The build output is local. The Git repository contains the website source and the Gallery screenshot, not generated WASM.
 
-The current Gallery and component previews were built from Plico `c9afb1f6`.
+The Gallery and component previews use [Plico revision `62b9c14f`](https://github.com/SunDoge/plico/commit/62b9c14f60bb63dc8fba9fe7b357c1b5f43e56dd).
 The Plico logo is from `apps/gallery/assets/plico.svg`.

@@ -6,7 +6,7 @@
   const matching = $derived(families.map((family) => ({
     ...family,
     components: family.components.filter((item) => {
-      const searchable = [family.name, item.name, item.description].join(' ').toLowerCase();
+      const searchable = [family.name, item.name, item.description, item.platform].join(' ').toLowerCase();
       return terms.every((term) => searchable.includes(term));
     }),
   })).filter(({ components }) => components.length));
@@ -32,6 +32,7 @@
         {#each family.components as item (item.slug)}
           <a class="relative rounded-xl border border-line bg-white p-4 hover:border-action/45 hover:bg-plate/30" href={'/components/' + item.slug + '/'}>
             <h3 class="pr-5 font-semibold">{item.name}</h3>
+            {#if item.platform === 'desktop'}<span class="text-xs font-medium text-action">Desktop only</span>{/if}
             {#if item.description}<p class="mt-1 text-sm text-muted">{item.description}</p>{/if}
             <span aria-hidden="true" class="absolute top-4 right-4 text-action">↗</span>
           </a>

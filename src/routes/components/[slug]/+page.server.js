@@ -9,19 +9,22 @@ export function entries() {
   return components.map(({ slug }) => ({ slug }));
 }
 
+function exampleSource(example) {
+  const code = example.platform === 'desktop' ? null : __COMPONENT_SOURCE__[example.slug];
+  if (!code && example.platform !== 'desktop') error(500, 'Missing component source');
+  const imports = code?.match(/^(?:use\s+[^;]+;\n?)+/m)?.[0].trimEnd() ?? '';
+  return { ...example, code, imports, codeHtml: code ? highlight(code.trimEnd()) : null, importHtml: highlight(imports) };
+}
+
 export function load({ params }) {
   const index = components.findIndex(({ slug }) => slug === params.slug);
   if (index < 0) error(404, 'Component not found');
   const component = components[index];
-  const code = __COMPONENT_SOURCE__[component.slug];
-  if (!code) error(500, 'Missing component source');
   const family = families.find(({ components: items }) => items.includes(component));
-  const imports = code.match(/^(?:use\s+[^;]+;\n?)+/m)?.[0].trimEnd() ?? '';
   return {
     component: {
-      ...component, code, imports,
-      codeHtml: highlight(code.trimEnd()),
-      importHtml: highlight(imports),
+      ...exampleSource(component),
+      variants: (component.variants ?? []).map(exampleSource),
       family: { name: family.name, slug: family.slug },
     },
     previous: components[index - 1],
