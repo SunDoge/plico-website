@@ -31,5 +31,5 @@ cf deploy dist
 
 The build output is local. The Git repository contains the website source and the Gallery screenshot, not generated WASM.
 
-The Gallery and component previews use [Plico revision `62b9c14f`](https://github.com/SunDoge/plico/commit/62b9c14f60bb63dc8fba9fe7b357c1b5f43e56dd).
+The Gallery, component previews, and bundled Rust examples use [Plico 0.8.0 at `e4c98822`](https://github.com/SunDoge/plico/commit/e4c98822daf07e2e0224ce99c645715a6412b5c1).
 The Plico logo is from `apps/gallery/assets/plico.svg`.
